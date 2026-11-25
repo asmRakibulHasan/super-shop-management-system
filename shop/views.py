@@ -409,7 +409,81 @@ def stock_in(request):
 def reports(request):
     if not request.user.is_staff:
         return redirect('new_sale')
-    return render(request, 'shop/coming_soon.html', {'title': 'Reports'})
+
+    view = request.GET.get('view', 'monthly')
+    today = timezone.localdate()
+
+    # default dates
+    if view == 'daily':
+        default_from = today.replace(day=1)
+    else:
+        default_from = (today.replace(day=1) - timedelta(days=150)).replace(day=1)
+
+    date_from = request.GET.get('from') or default_from.isoformat()
+    date_to = request.GET.get('to') or today.isoformat()
+
+    sale_list = Sale.objects.filter(date__date__gte=date_from, date__date__lte=date_to).order_by('date')
+    items = SaleItem.objects.filter(sale__in=sale_list)
+
+    # group by day or month
+    rows = {}
+    for sale in sale_list:
+        local_date = timezone.localtime(sale.date)
+        if view == 'daily':
+            key = local_date.strftime('%d %b %Y')
+        else:
+            key = local_date.strftime('%B %Y')
+        if key not in rows:
+            rows[key] = {'name': key, 'invoices': 0, 'revenue': 0, 'cost': 0, 'profit': 0}
+        rows[key]['invoices'] += 1
+
+    revenue = 0
+    cost = 0
+    cats = {}
+    for item in items:
+        local_date = timezone.localtime(item.sale.date)
+        if view == 'daily':
+            key = local_date.strftime('%d %b %Y')
+        else:
+            key = local_date.strftime('%B %Y')
+
+        line_revenue = item.price * item.quantity
+        line_cost = item.buy_price * item.quantity
+        rows[key]['revenue'] += line_revenue
+        rows[key]['cost'] += line_cost
+        rows[key]['profit'] += line_revenue - line_cost
+        revenue += line_revenue
+        cost += line_cost
+
+        # sales by category
+        if item.product:
+            cat_name = item.product.category.name
+        else:
+            cat_name = 'Other'
+        if cat_name not in cats:
+            cats[cat_name] = 0
+        cats[cat_name] += line_revenue
+
+    cat_list = []
+    for name, amount in cats.items():
+        percent = 0
+        if revenue > 0:
+            percent = int(amount / revenue * 100)
+        cat_list.append({'name': name, 'amount': amount, 'percent': percent})
+    cat_list = sorted(cat_list, key=lambda x: x['amount'], reverse=True)
+
+    context = {
+        'view': view,
+        'date_from': date_from,
+        'date_to': date_to,
+        'rows': rows.values(),
+        'revenue': revenue,
+        'cost': cost,
+        'profit': revenue - cost,
+        'invoice_count': sale_list.count(),
+        'cat_list': cat_list,
+    }
+    return render(request, 'shop/reports.html', context)
 
 
 # ---------- Categories ----------

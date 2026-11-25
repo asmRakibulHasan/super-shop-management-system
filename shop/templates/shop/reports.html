@@ -1,0 +1,109 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Reports - Super Shop{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Sales report</h1>
+        <p class="sub">Revenue, cost and profit for the selected period</p>
+    </div>
+    <button type="button" class="btn no-print" onclick="window.print()">Print report</button>
+</div>
+
+<form method="get" class="card filters no-print">
+    <div class="form-group">
+        <label for="view">View</label>
+        <select id="view" name="view">
+            <option value="daily" {% if view == 'daily' %}selected{% endif %}>Daily</option>
+            <option value="monthly" {% if view == 'monthly' %}selected{% endif %}>Monthly</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="from">From</label>
+        <input type="date" id="from" name="from" value="{{ date_from }}">
+    </div>
+    <div class="form-group">
+        <label for="to">To</label>
+        <input type="date" id="to" name="to" value="{{ date_to }}">
+    </div>
+    <button type="submit" class="btn btn-dark">Show report</button>
+</form>
+
+<div class="stats">
+    <div class="stat">
+        <div class="label">REVENUE</div>
+        <div class="value">৳ {{ revenue|floatformat:2 }}</div>
+    </div>
+    <div class="stat">
+        <div class="label">COST OF GOODS</div>
+        <div class="value">৳ {{ cost|floatformat:2 }}</div>
+    </div>
+    <div class="stat dark">
+        <div class="label">PROFIT</div>
+        <div class="value">৳ {{ profit|floatformat:2 }}</div>
+    </div>
+    <div class="stat">
+        <div class="label">INVOICES</div>
+        <div class="value">{{ invoice_count }}</div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="card wide">
+        <h2>{% if view == 'daily' %}Day by day{% else %}Month by month{% endif %}</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>{% if view == 'daily' %}Day{% else %}Month{% endif %}</th>
+                        <th class="num">Invoices</th>
+                        <th class="num">Revenue</th>
+                        <th class="num">Profit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rows %}
+                    <tr>
+                        <td>{{ r.name }}</td>
+                        <td class="num">{{ r.invoices }}</td>
+                        <td class="num">৳ {{ r.revenue|floatformat:2 }}</td>
+                        <td class="num green-text">৳ {{ r.profit|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4">No sales in this period.</td></tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td>Total</td>
+                        <td class="num">{{ invoice_count }}</td>
+                        <td class="num">৳ {{ revenue|floatformat:2 }}</td>
+                        <td class="num">৳ {{ profit|floatformat:2 }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Sales by category</h2>
+        <p class="small">Bar width = share of revenue</p>
+        {% for c in cat_list %}
+        <div class="hbar-row">
+            <div class="hbar-top">
+                <span>{{ c.name }}</span>
+                <span class="mono">{{ c.percent }}%</span>
+            </div>
+            <div class="hbar-bg">
+                <div class="hbar" style="width: {{ c.percent }}%"></div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="sub">No data.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<p class="small">Profit per item = (sell price − buy price) × quantity, summed from SaleItem rows. Revenue is before invoice discount.</p>
+{% endblock %}
