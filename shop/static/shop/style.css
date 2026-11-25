@@ -894,3 +894,8 @@ form.inline {
     font-size: 34px;
     font-weight: 600;
 }
+
+.green-text {
+    color: #1E6B3C;
+    font-weight: 600;
+}

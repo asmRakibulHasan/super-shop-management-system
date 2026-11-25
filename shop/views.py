@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q, F, Count
+from django.utils import timezone
 
 from .models import Category, Supplier, Product, StockIn
 
@@ -60,7 +61,51 @@ def sales(request):
 def stock_in(request):
     if not request.user.is_staff:
         return redirect('new_sale')
-    return render(request, 'shop/coming_soon.html', {'title': 'Stock In'})
+
+    if request.method == 'POST':
+        supplier_id = request.POST.get('supplier')
+        product_id = request.POST.get('product')
+        date = request.POST.get('date')
+
+        try:
+            qty = int(request.POST.get('quantity'))
+            cost = Decimal(request.POST.get('unit_cost'))
+        except (InvalidOperation, TypeError, ValueError):
+            qty = 0
+            cost = 0
+
+        if not supplier_id or not product_id or not date:
+            messages.error(request, 'Please fill supplier, product and date.')
+        elif qty <= 0 or cost <= 0:
+            messages.error(request, 'Quantity and unit cost must be more than 0.')
+        else:
+            product = get_object_or_404(Product, id=product_id)
+            old_qty = product.quantity
+
+            StockIn.objects.create(
+                product=product,
+                supplier_id=supplier_id,
+                quantity=qty,
+                unit_cost=cost,
+                date=date,
+            )
+
+            # increase stock
+            product.quantity = product.quantity + qty
+            product.save()
+
+            messages.success(request, 'Stock saved. %s: %d → %d (total cost ৳ %s)' % (product.name, old_qty, product.quantity, qty * cost))
+            return redirect('stock_in')
+
+    context = {
+        'suppliers': Supplier.objects.all().order_by('name'),
+        'products': Product.objects.all().order_by('name'),
+        'recent': StockIn.objects.all().order_by('-date', '-id')[:10],
+        'today': timezone.localdate().isoformat(),
+        'sel_supplier': request.GET.get('supplier', ''),
+        'sel_product': request.GET.get('product', ''),
+    }
+    return render(request, 'shop/stock_in.html', context)
 
 
 @login_required
