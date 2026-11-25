@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Super Shop{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'shop/style.css' %}">
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<header class="topbar">
+    <div class="topbar-inner">
+        <a href="{% url 'dashboard' %}" class="logo">SUPER SHOP</a>
+
+        {% with page=request.resolver_match.url_name %}
+        <nav class="nav">
+            {% if user.is_staff %}
+            <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}class="active"{% endif %}>Dashboard</a>
+            {% endif %}
+            <a href="{% url 'new_sale' %}" {% if page == 'new_sale' %}class="active"{% endif %}>New Sale</a>
+            <a href="{% url 'sales' %}" {% if page == 'sales' or page == 'invoice' %}class="active"{% endif %}>Sales</a>
+            {% if user.is_staff %}
+            <a href="{% url 'products' %}" {% if page == 'products' or page == 'add_product' or page == 'edit_product' %}class="active"{% endif %}>Products</a>
+            <a href="{% url 'stock_in' %}" {% if page == 'stock_in' %}class="active"{% endif %}>Stock In</a>
+            <a href="{% url 'suppliers' %}" {% if page == 'suppliers' %}class="active"{% endif %}>Suppliers</a>
+            <a href="{% url 'categories' %}" {% if page == 'categories' %}class="active"{% endif %}>Categories</a>
+            <a href="{% url 'reports' %}" {% if page == 'reports' %}class="active"{% endif %}>Reports</a>
+            {% endif %}
+        </nav>
+        {% endwith %}
+
+        <div class="user-box">
+            <span>{{ user.username }} · {% if user.is_staff %}Owner{% else %}Cashier{% endif %}</span>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+</header>
+{% endif %}
+
+<main class="container">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

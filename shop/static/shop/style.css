@@ -1,0 +1,783 @@
+/* Super Shop - main style */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Archivo', Arial, sans-serif;
+    background: #F5F4EF;
+    color: #1C1C1A;
+}
+
+a {
+    color: #7A5A00;
+}
+
+a:hover {
+    color: #1C1C1A;
+}
+
+.mono {
+    font-family: 'IBM Plex Mono', monospace;
+}
+
+/* top bar */
+
+.topbar {
+    background: #1C1C1A;
+    color: #fff;
+}
+
+.topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 24px;
+    min-height: 64px;
+}
+
+.logo {
+    background: #F2B705;
+    color: #1C1C1A;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    padding: 6px 12px 6px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+    clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+}
+
+.nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    flex: 1;
+}
+
+.nav a {
+    padding: 21px 10px 18px;
+    border-bottom: 3px solid transparent;
+    color: #CFCFC7;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.nav a:hover {
+    color: #fff;
+}
+
+.nav a.active {
+    border-bottom-color: #F2B705;
+    color: #fff;
+    font-weight: 600;
+}
+
+.user-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: #CFCFC7;
+}
+
+.user-box form {
+    margin: 0;
+}
+
+.logout-btn {
+    color: #fff;
+    background: transparent;
+    border: 1px solid #6B6B64;
+    padding: 7px 12px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* page */
+
+.container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 32px 24px 56px;
+}
+
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.sub {
+    margin: 4px 0 0;
+    font-size: 15px;
+    color: #5E5E58;
+}
+
+.small {
+    font-size: 13px;
+    color: #5E5E58;
+}
+
+/* messages */
+
+.message {
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    background: #E3F3E8;
+    color: #1E6B3C;
+    border: 1px solid #b9dec6;
+}
+
+.message.error {
+    background: #FDECEA;
+    color: #B42318;
+    border-color: #F3C6C1;
+}
+
+/* buttons */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 18px;
+    background: #fff;
+    color: #1C1C1A;
+    border: 1.5px solid #1C1C1A;
+    border-radius: 4px;
+    text-decoration: none;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.btn-yellow {
+    background: #F2B705;
+    font-weight: 700;
+}
+
+.btn-dark {
+    background: #1C1C1A;
+    color: #fff;
+}
+
+.btn-small {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 14px;
+}
+
+.btn-full {
+    width: 100%;
+}
+
+.link-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #7A5A00;
+    cursor: pointer;
+}
+
+.link-btn.red {
+    color: #B42318;
+}
+
+/* cards */
+
+.card {
+    background: #fff;
+    border: 1px solid #E2E1DA;
+    border-radius: 6px;
+    padding: 20px 24px;
+}
+
+.card-dark {
+    background: #1C1C1A;
+    color: #fff;
+    border-radius: 6px;
+    padding: 24px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.row > * {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.row > .wide {
+    flex: 2 1 560px;
+}
+
+/* stat boxes */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.stat {
+    background: #fff;
+    border: 1px solid #E2E1DA;
+    border-radius: 6px;
+    padding: 20px;
+    text-decoration: none;
+    color: #1C1C1A;
+}
+
+.stat .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: #5E5E58;
+}
+
+.stat .value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 30px;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.stat .note {
+    font-size: 13px;
+    color: #5E5E58;
+    margin-top: 4px;
+}
+
+.stat.dark {
+    background: #1C1C1A;
+    color: #fff;
+    border-color: #1C1C1A;
+}
+
+.stat.dark .label,
+.stat.dark .note {
+    color: #CFCFC7;
+}
+
+.stat.dark .value {
+    color: #F2B705;
+}
+
+.stat.red {
+    background: #FDECEA;
+    border-color: #F3C6C1;
+}
+
+.stat.red .label,
+.stat.red .value {
+    color: #B42318;
+}
+
+/* forms */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+input[type=text],
+input[type=number],
+input[type=password],
+input[type=date],
+input[type=search],
+select,
+textarea {
+    height: 44px;
+    padding: 0 12px;
+    border: 1.5px solid #1C1C1A;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 15px;
+    background: #fff;
+    width: 100%;
+}
+
+textarea {
+    height: auto;
+    padding: 10px 12px;
+}
+
+.card-dark input,
+.card-dark textarea,
+.card-dark select {
+    border: 0;
+}
+
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.form-row > .form-group {
+    flex: 1 1 200px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 16px;
+}
+
+.filters .form-group {
+    margin-bottom: 0;
+}
+
+.help {
+    font-size: 13px;
+    color: #5E5E58;
+    font-weight: 400;
+}
+
+/* tables */
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.table th {
+    text-align: left;
+    padding: 14px 8px;
+    border-bottom: 1.5px solid #1C1C1A;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: #5E5E58;
+    text-transform: uppercase;
+}
+
+.table td {
+    padding: 12px 8px;
+    border-bottom: 1px dashed #CFCDC3;
+}
+
+.table .num {
+    text-align: right;
+    font-family: 'IBM Plex Mono', monospace;
+}
+
+.table tfoot td {
+    font-weight: 700;
+    border-bottom: 0;
+    border-top: 1.5px solid #1C1C1A;
+}
+
+/* list rows on dashboard */
+
+.list-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px dashed #CFCDC3;
+    text-decoration: none;
+    color: #1C1C1A;
+}
+
+/* badges */
+
+.badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 3px;
+    white-space: nowrap;
+}
+
+.badge.green {
+    background: #E3F3E8;
+    color: #1E6B3C;
+}
+
+.badge.yellow {
+    background: #FFF4CC;
+    color: #7A5A00;
+}
+
+.badge.red {
+    background: #FDECEA;
+    color: #B42318;
+}
+
+/* bar chart */
+
+.chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    height: 220px;
+    margin-top: 20px;
+    border-bottom: 1.5px solid #1C1C1A;
+    padding: 0 4px;
+}
+
+.chart .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    height: 100%;
+}
+
+.chart .bar {
+    width: 100%;
+    background: #F2B705;
+    border-radius: 3px 3px 0 0;
+}
+
+.chart .bar.today {
+    background: #1C1C1A;
+}
+
+.chart-labels {
+    display: flex;
+    gap: 14px;
+    padding: 8px 4px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #5E5E58;
+    text-align: center;
+}
+
+.chart-labels span {
+    flex: 1;
+}
+
+.hbar-row {
+    margin-bottom: 12px;
+}
+
+.hbar-row .hbar-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.hbar-bg {
+    background: #F5F4EF;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.hbar {
+    background: #F2B705;
+    height: 12px;
+    border-radius: 3px;
+}
+
+/* category cards */
+
+.cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+}
+
+/* new sale */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.product-card {
+    background: #fff;
+    border: 1px solid #E2E1DA;
+    border-radius: 6px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.product-card .cat {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #5E5E58;
+}
+
+.product-card .name {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.product-card .price {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+}
+
+.product-card form {
+    margin: 0;
+}
+
+.cart-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-top: 1px dashed #CFCDC3;
+}
+
+.cart-line .info {
+    flex: 1;
+}
+
+.cart-line form {
+    margin: 0;
+}
+
+.qty-btn {
+    width: 32px;
+    height: 32px;
+    border: 1.5px solid #1C1C1A;
+    background: #fff;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.total-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-family: 'IBM Plex Mono', monospace;
+}
+
+.total-line.big {
+    font-size: 22px;
+    font-weight: 600;
+    border-top: 1.5px solid #1C1C1A;
+    padding-top: 12px;
+    margin-top: 6px;
+}
+
+/* invoice */
+
+.receipt {
+    max-width: 420px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 28px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    border: 1px solid #E2E1DA;
+}
+
+.receipt .center {
+    text-align: center;
+}
+
+.receipt .dash {
+    border-top: 1px dashed #A9A79C;
+    margin: 12px 0;
+}
+
+.receipt table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.receipt th {
+    text-align: left;
+    font-weight: 500;
+    color: #5E5E58;
+}
+
+.receipt .r {
+    text-align: right;
+}
+
+.receipt .line {
+    display: flex;
+    justify-content: space-between;
+}
+
+.receipt .grand {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* pagination */
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 16px;
+    font-size: 14px;
+    color: #5E5E58;
+}
+
+.pagination .pages {
+    display: flex;
+    gap: 6px;
+}
+
+.pagination a,
+.pagination span.current {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #A9A79C;
+    background: #fff;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #1C1C1A;
+}
+
+.pagination span.current {
+    background: #1C1C1A;
+    color: #fff;
+    border-color: #1C1C1A;
+}
+
+/* login */
+
+.login-page {
+    display: flex;
+    flex-wrap: wrap;
+    min-height: 100vh;
+}
+
+.login-left {
+    flex: 1 1 480px;
+    background: #1C1C1A;
+    color: #fff;
+    padding: 56px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+}
+
+.login-left h1 {
+    font-size: 54px;
+    line-height: 1.05;
+}
+
+.login-left h1 span {
+    color: #F2B705;
+}
+
+.login-left p {
+    font-size: 17px;
+    line-height: 1.55;
+    color: #CFCFC7;
+    max-width: 430px;
+}
+
+.login-right {
+    flex: 1 1 480px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 24px;
+}
+
+.login-form {
+    width: 100%;
+    max-width: 400px;
+}
+
+/* print */
+
+@media print {
+    .topbar,
+    .no-print,
+    .message {
+        display: none;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .container {
+        padding: 0;
+    }
+
+    .receipt {
+        border: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 20px 16px 40px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .login-left h1 {
+        font-size: 38px;
+    }
+}
