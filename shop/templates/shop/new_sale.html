@@ -1,0 +1,129 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}New Sale - Super Shop{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>New sale</h1>
+        <p class="sub mono">Next: {{ next_no }}</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- left side: products -->
+    <div class="wide">
+        <form method="get" class="filters">
+            <input type="search" name="q" value="{{ q }}" placeholder="Find product by name or barcode" class="grow" aria-label="Find product">
+            {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+            <button type="submit" class="btn btn-dark">Search</button>
+        </form>
+
+        <div class="tabs">
+            <a href="{% url 'new_sale' %}" {% if not cat %}class="active"{% endif %}>All</a>
+            {% for c in cats %}
+            <a href="?cat={{ c.id }}" {% if cat == c.id|stringformat:"s" %}class="active"{% endif %}>{{ c.name }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="product-grid">
+            {% for p in items %}
+            <div class="product-card">
+                <span class="cat">{{ p.category.name|upper }}</span>
+                <span class="name">{{ p.name }}</span>
+                <span class="price">৳ {{ p.sell_price }}</span>
+                {% if p.is_out %}
+                    <span class="badge red">Out</span>
+                    <button type="button" class="btn btn-small" disabled>Out of stock</button>
+                {% else %}
+                    <span class="small">{{ p.quantity }} left</span>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add">
+                        <input type="hidden" name="product_id" value="{{ p.id }}">
+                        <button type="submit" class="btn btn-small btn-yellow btn-full">Add to cart</button>
+                    </form>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="sub">No products found.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- right side: cart -->
+    <div class="card">
+        <div class="cart-head">
+            <h2>Cart</h2>
+            <span class="small">{{ count }} items</span>
+        </div>
+
+        {% for line in lines %}
+        <div class="cart-line">
+            <div class="info">
+                <strong>{{ line.product.name }}</strong><br>
+                <span class="small mono">৳ {{ line.product.sell_price }} each</span>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="minus">
+                <input type="hidden" name="product_id" value="{{ line.product.id }}">
+                <button type="submit" class="qty-btn" aria-label="Less">−</button>
+            </form>
+            <span class="mono">{{ line.qty }}</span>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="plus">
+                <input type="hidden" name="product_id" value="{{ line.product.id }}">
+                <button type="submit" class="qty-btn" aria-label="More">+</button>
+            </form>
+            <span class="mono line-total">{{ line.total }}</span>
+        </div>
+        {% empty %}
+        <p class="sub">Cart is empty. Add a product from the left.</p>
+        {% endfor %}
+
+        <form method="post">
+            {% csrf_token %}
+            <br>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="customer">Customer name</label>
+                    <input type="text" id="customer" name="customer" value="{{ info.customer }}">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="text" id="phone" name="phone" value="{{ info.phone }}">
+                </div>
+            </div>
+
+            <div class="total-line"><span>Subtotal</span><span>{{ subtotal|floatformat:2 }}</span></div>
+            <div class="form-group">
+                <label for="discount">Discount ৳</label>
+                <input type="number" step="0.01" min="0" id="discount" name="discount" value="{{ discount }}">
+            </div>
+            <div class="total-line big"><span>TOTAL</span><span>৳ {{ total|floatformat:2 }}</span></div>
+
+            <p class="section-title">PAYMENT</p>
+            <div class="pay-options">
+                <label><input type="radio" name="payment" value="Cash" {% if info.payment == 'Cash' or not info.payment %}checked{% endif %}> Cash</label>
+                <label><input type="radio" name="payment" value="Card" {% if info.payment == 'Card' %}checked{% endif %}> Card</label>
+                <label><input type="radio" name="payment" value="bKash" {% if info.payment == 'bKash' %}checked{% endif %}> bKash</label>
+            </div>
+
+            <div class="form-group">
+                <label for="paid">Paid amount ৳ <span class="help">(empty = exact amount)</span></label>
+                <input type="number" step="0.01" min="0" id="paid" name="paid" value="{{ info.paid }}">
+            </div>
+
+            <div class="form-row">
+                <button type="submit" name="action" value="update" class="btn">Update total</button>
+                <button type="submit" name="action" value="clear" class="btn">Clear</button>
+            </div>
+            <br>
+            <button type="submit" name="action" value="complete" class="btn btn-yellow btn-full">Complete sale &amp; print</button>
+            <p class="small">On save: a Sale and its SaleItems are created, and each product's quantity goes down.</p>
+        </form>
+    </div>
+</div>
+{% endblock %}

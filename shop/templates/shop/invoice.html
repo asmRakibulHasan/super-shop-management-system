@@ -1,0 +1,68 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{{ sale.invoice_no }} - Super Shop{% endblock %}
+
+{% block content %}
+<div class="page-head no-print">
+    <p class="small"><a href="{% url 'sales' %}">Sales</a> / {{ sale.invoice_no }}</p>
+    <div class="form-row">
+        <a href="{% url 'new_sale' %}" class="btn">New sale</a>
+        <button type="button" class="btn btn-yellow" onclick="window.print()">Print invoice</button>
+    </div>
+</div>
+
+{% if changes %}
+<div class="message no-print">
+    <strong>Sale saved.</strong> Stock updated:
+    {% for c in changes %}
+        <br>{{ c.0 }} &nbsp; {{ c.1 }} → {{ c.2 }}
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="receipt">
+    <div class="center">
+        <strong>SUPER SHOP</strong><br>
+        <span class="small">Dhaka, Bangladesh</span>
+    </div>
+    <div class="dash"></div>
+
+    <div class="line"><span>Invoice</span><span>{{ sale.invoice_no }}</span></div>
+    <div class="line"><span>Date</span><span>{{ sale.date|date:"d M Y, g:i A" }}</span></div>
+    <div class="line"><span>Cashier</span><span>{{ sale.cashier.username }}</span></div>
+    <div class="line"><span>Customer</span><span>{% if sale.customer_name %}{{ sale.customer_name }}{% if sale.phone %} · {{ sale.phone }}{% endif %}{% else %}Walk-in{% endif %}</span></div>
+    <div class="dash"></div>
+
+    <table>
+        <tr>
+            <th>ITEM</th>
+            <th class="r">QTY</th>
+            <th class="r">PRICE</th>
+            <th class="r">TOTAL</th>
+        </tr>
+        {% for item in items %}
+        <tr>
+            <td>{% if item.product %}{{ item.product.name }}{% else %}(deleted){% endif %}</td>
+            <td class="r">{{ item.quantity }}</td>
+            <td class="r">{{ item.price }}</td>
+            <td class="r">{{ item.line_total }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <div class="dash"></div>
+
+    <div class="line"><span>Subtotal</span><span>{{ sale.subtotal }}</span></div>
+    <div class="line"><span>Discount</span><span>−{{ sale.discount }}</span></div>
+    <div class="line grand"><span>TOTAL ৳</span><span>{{ sale.total }}</span></div>
+    <div class="dash"></div>
+    <div class="line"><span>Paid ({{ sale.payment }})</span><span>{{ sale.paid_amount }}</span></div>
+    <div class="line"><span>Change</span><span>{{ sale.change }}</span></div>
+    <div class="dash"></div>
+
+    <div class="center">
+        *{{ sale.invoice_no|cut:"-" }}*<br>
+        Thank you for shopping!<br>
+        <span class="small">Please keep this receipt for any exchange.</span>
+    </div>
+</div>
+{% endblock %}

@@ -899,3 +899,65 @@ form.inline {
     color: #1E6B3C;
     font-weight: 600;
 }
+
+/* new sale extra */
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.tabs a {
+    padding: 8px 14px;
+    border: 1.5px solid #1C1C1A;
+    border-radius: 999px;
+    background: #fff;
+    color: #1C1C1A;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.tabs a.active {
+    background: #1C1C1A;
+    color: #fff;
+}
+
+.cart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.line-total {
+    width: 80px;
+    text-align: right;
+    font-weight: 600;
+}
+
+.pay-options {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.pay-options label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 44px;
+    border: 1.5px solid #1C1C1A;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.btn:disabled {
+    background: #E2E1DA;
+    color: #5E5E58;
+    border-color: #CFCDC3;
+    cursor: not-allowed;
+}

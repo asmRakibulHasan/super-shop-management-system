@@ -9,7 +9,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q, F, Count
 from django.utils import timezone
 
-from .models import Category, Supplier, Product, StockIn
+from .models import Category, Supplier, Product, StockIn, Sale, SaleItem
 
 
 def login_view(request):
@@ -47,9 +47,198 @@ def dashboard(request):
     return render(request, 'shop/coming_soon.html', {'title': 'Dashboard'})
 
 
+def next_invoice_no():
+    last = Sale.objects.order_by('-id').first()
+    if last:
+        num = last.id + 1
+    else:
+        num = 1
+    return 'INV-%d-%04d' % (timezone.localdate().year, num)
+
+
+def get_cart_lines(cart):
+    # make a list of cart lines from the session cart
+    lines = []
+    subtotal = 0
+    count = 0
+    for pid, qty in cart.items():
+        p = Product.objects.filter(id=pid).first()
+        if p is None:
+            continue
+        total = p.sell_price * qty
+        lines.append({'product': p, 'qty': qty, 'total': total})
+        subtotal += total
+        count += qty
+    return lines, subtotal, count
+
+
 @login_required
 def new_sale(request):
-    return render(request, 'shop/coming_soon.html', {'title': 'New Sale'})
+    cart = request.session.get('cart', {})
+    info = request.session.get('sale_info', {})
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        pid = request.POST.get('product_id')
+
+        if action == 'add' or action == 'plus':
+            p = get_object_or_404(Product, id=pid)
+            qty = cart.get(pid, 0)
+            if qty + 1 > p.quantity:
+                messages.error(request, 'Not enough stock for %s.' % p.name)
+            else:
+                cart[pid] = qty + 1
+
+        elif action == 'minus':
+            if pid in cart:
+                cart[pid] = cart[pid] - 1
+                if cart[pid] <= 0:
+                    del cart[pid]
+
+        elif action == 'clear':
+            cart = {}
+            info = {}
+
+        elif action == 'update' or action == 'complete':
+            info = {
+                'customer': request.POST.get('customer', '').strip(),
+                'phone': request.POST.get('phone', '').strip(),
+                'discount': request.POST.get('discount', '0').strip() or '0',
+                'payment': request.POST.get('payment', 'Cash'),
+                'paid': request.POST.get('paid', '').strip(),
+            }
+
+        request.session['cart'] = cart
+        request.session['sale_info'] = info
+
+        if action == 'complete':
+            return complete_sale(request)
+
+        return redirect(request.get_full_path())
+
+    # product list with search and category
+    q = request.GET.get('q', '').strip()
+    cat = request.GET.get('cat', '')
+    items = Product.objects.all().order_by('name')
+    if q:
+        items = items.filter(Q(name__icontains=q) | Q(barcode__icontains=q))
+    if cat:
+        items = items.filter(category_id=cat)
+
+    lines, subtotal, count = get_cart_lines(cart)
+
+    try:
+        discount = Decimal(info.get('discount', '0'))
+    except InvalidOperation:
+        discount = 0
+    total = subtotal - discount
+
+    context = {
+        'items': items,
+        'cats': Category.objects.all().order_by('name'),
+        'q': q,
+        'cat': cat,
+        'lines': lines,
+        'subtotal': subtotal,
+        'count': count,
+        'discount': discount,
+        'total': total,
+        'info': info,
+        'next_no': next_invoice_no(),
+    }
+    return render(request, 'shop/new_sale.html', context)
+
+
+def complete_sale(request):
+    cart = request.session.get('cart', {})
+    info = request.session.get('sale_info', {})
+    lines, subtotal, count = get_cart_lines(cart)
+
+    if len(lines) == 0:
+        messages.error(request, 'Cart is empty.')
+        return redirect('new_sale')
+
+    try:
+        discount = Decimal(info.get('discount', '0'))
+    except InvalidOperation:
+        messages.error(request, 'Discount is not a valid number.')
+        return redirect('new_sale')
+
+    if discount < 0 or discount > subtotal:
+        messages.error(request, 'Discount must be between 0 and subtotal.')
+        return redirect('new_sale')
+
+    total = subtotal - discount
+
+    # if paid is empty, take it as exact amount
+    paid = info.get('paid', '')
+    if paid == '':
+        paid = total
+    else:
+        try:
+            paid = Decimal(paid)
+        except InvalidOperation:
+            messages.error(request, 'Paid amount is not a valid number.')
+            return redirect('new_sale')
+
+    if paid < total:
+        messages.error(request, 'Paid amount is less than total.')
+        return redirect('new_sale')
+
+    # check stock again before saving
+    for line in lines:
+        if line['qty'] > line['product'].quantity:
+            messages.error(request, 'Not enough stock for %s.' % line['product'].name)
+            return redirect('new_sale')
+
+    sale = Sale.objects.create(
+        invoice_no=next_invoice_no(),
+        customer_name=info.get('customer', ''),
+        phone=info.get('phone', ''),
+        discount=discount,
+        total=total,
+        paid_amount=paid,
+        payment=info.get('payment', 'Cash'),
+        cashier=request.user,
+    )
+
+    changes = []
+    for line in lines:
+        p = line['product']
+        SaleItem.objects.create(
+            sale=sale,
+            product=p,
+            quantity=line['qty'],
+            price=p.sell_price,
+            buy_price=p.buy_price,
+        )
+        # reduce stock
+        old_qty = p.quantity
+        p.quantity = p.quantity - line['qty']
+        p.save()
+        changes.append([p.name, old_qty, p.quantity])
+
+    # clear the cart
+    request.session['cart'] = {}
+    request.session['sale_info'] = {}
+    request.session['stock_changes'] = changes
+
+    return redirect('invoice', id=sale.id)
+
+
+@login_required
+def invoice(request, id):
+    sale = get_object_or_404(Sale, id=id)
+    items = sale.saleitem_set.all()
+
+    # stock changes are shown only once, right after the sale
+    changes = request.session.pop('stock_changes', None)
+
+    return render(request, 'shop/invoice.html', {
+        'sale': sale,
+        'items': items,
+        'changes': changes,
+    })
 
 
 @login_required
