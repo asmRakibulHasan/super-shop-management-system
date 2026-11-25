@@ -971,3 +971,18 @@ form.inline {
     font-size: 22px;
     margin-top: 4px;
 }
+
+.rank {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #F5F4EF;
+    border-radius: 3px;
+    font-size: 13px;
+}
+
+.list-row .grow {
+    flex: 1;
+}

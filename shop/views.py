@@ -1,4 +1,5 @@
 from decimal import Decimal, InvalidOperation
+from datetime import timedelta
 from urllib.parse import urlencode
 
 from django.shortcuts import render, redirect, get_object_or_404
@@ -44,7 +45,77 @@ def dashboard(request):
     # cashier can not see dashboard
     if not request.user.is_staff:
         return redirect('new_sale')
-    return render(request, 'shop/coming_soon.html', {'title': 'Dashboard'})
+
+    today = timezone.localdate()
+
+    # today's numbers
+    today_sales = Sale.objects.filter(date__date=today)
+    sales_total = today_sales.aggregate(t=Sum('total'))['t'] or 0
+    invoice_count = today_sales.count()
+
+    today_items = SaleItem.objects.filter(sale__date__date=today)
+    profit = 0
+    items_sold = 0
+    product_ids = []
+    top = {}
+    for item in today_items:
+        profit += item.profit()
+        items_sold += item.quantity
+        if item.product_id not in product_ids:
+            product_ids.append(item.product_id)
+
+        # for top 5 products
+        name = item.product.name if item.product else '(deleted)'
+        if name not in top:
+            top[name] = {'name': name, 'qty': 0, 'amount': 0}
+        top[name]['qty'] += item.quantity
+        top[name]['amount'] += item.line_total()
+
+    margin = 0
+    if sales_total > 0:
+        margin = round(profit / sales_total * 100, 1)
+
+    top_list = sorted(top.values(), key=lambda x: x['qty'], reverse=True)[:5]
+
+    # low stock
+    low_stock = Product.objects.filter(quantity__lte=F('reorder_level')).order_by('quantity')
+
+    # sales of last 7 days for the chart
+    week = []
+    max_amount = 0
+    for i in range(6, -1, -1):
+        day = today - timedelta(days=i)
+        amount = Sale.objects.filter(date__date=day).aggregate(t=Sum('total'))['t'] or 0
+        week.append({'day': day, 'amount': amount, 'is_today': i == 0})
+        if amount > max_amount:
+            max_amount = amount
+
+    week_total = 0
+    for w in week:
+        week_total += w['amount']
+        if max_amount > 0:
+            w['height'] = int(w['amount'] / max_amount * 100)
+        else:
+            w['height'] = 0
+
+    recent = Sale.objects.all().order_by('-date')[:5]
+
+    context = {
+        'today': today,
+        'sales_total': sales_total,
+        'invoice_count': invoice_count,
+        'profit': profit,
+        'margin': margin,
+        'items_sold': items_sold,
+        'product_count': len(product_ids),
+        'low_count': low_stock.count(),
+        'low_stock': low_stock[:5],
+        'top_list': top_list,
+        'week': week,
+        'week_total': week_total,
+        'recent': recent,
+    }
+    return render(request, 'shop/dashboard.html', context)
 
 
 def next_invoice_no():

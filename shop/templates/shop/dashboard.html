@@ -1,0 +1,109 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Dashboard - Super Shop{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="small mono">{{ today|date:"D · d M Y"|upper }}</div>
+        <h1>Today at the counter</h1>
+    </div>
+    <div class="form-row">
+        <a href="{% url 'stock_in' %}" class="btn">Stock In</a>
+        <a href="{% url 'new_sale' %}" class="btn btn-yellow">+ New Sale</a>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="stat dark">
+        <div class="label">TODAY'S SALES</div>
+        <div class="value">৳ {{ sales_total|floatformat:2 }}</div>
+        <div class="note">{{ invoice_count }} invoices</div>
+    </div>
+    <div class="stat">
+        <div class="label">PROFIT TODAY</div>
+        <div class="value">৳ {{ profit|floatformat:2 }}</div>
+        <div class="note green-text">{{ margin }}% margin</div>
+    </div>
+    <div class="stat">
+        <div class="label">ITEMS SOLD</div>
+        <div class="value">{{ items_sold }}</div>
+        <div class="note">across {{ product_count }} products</div>
+    </div>
+    <a href="{% url 'products' %}?stock=low" class="stat red">
+        <div class="label">LOW STOCK</div>
+        <div class="value">{{ low_count }}</div>
+        <div class="note">products need restock →</div>
+    </a>
+</div>
+
+<div class="row">
+    <div class="card wide">
+        <div class="cart-head">
+            <h2>Sales this week</h2>
+            <span class="small mono">৳ {{ week_total|floatformat:2 }} total</span>
+        </div>
+        <div class="chart">
+            {% for w in week %}
+            <div class="bar-col">
+                <span class="small mono">{{ w.amount|floatformat:0 }}</span>
+                <div class="bar {% if w.is_today %}today{% endif %}" style="height: {{ w.height }}%"></div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="chart-labels">
+            {% for w in week %}
+            <span>{% if w.is_today %}TODAY{% else %}{{ w.day|date:"D"|upper }}{% endif %}</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="cart-head">
+            <h2>Low stock alert</h2>
+            <a href="{% url 'stock_in' %}">Restock</a>
+        </div>
+        <p class="small">Quantity is at or below reorder level</p>
+        {% for p in low_stock %}
+        <a href="{% url 'stock_in' %}?product={{ p.id }}" class="list-row">
+            <span>{{ p.name }}</span>
+            <span class="badge red mono">{{ p.quantity }} / {{ p.reorder_level }}</span>
+        </a>
+        {% empty %}
+        <p class="sub">All products have enough stock.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="card">
+        <h2>Top 5 products today</h2>
+        {% for t in top_list %}
+        <div class="list-row">
+            <span class="rank mono">{{ forloop.counter }}</span>
+            <span class="grow">{{ t.name }}</span>
+            <span class="small mono">{{ t.qty }} sold</span>
+            <strong class="mono">৳ {{ t.amount|floatformat:2 }}</strong>
+        </div>
+        {% empty %}
+        <p class="sub">No sales today yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="cart-head">
+            <h2>Recent invoices</h2>
+            <a href="{% url 'sales' %}">View all</a>
+        </div>
+        {% for r in recent %}
+        <a href="{% url 'invoice' r.id %}" class="list-row">
+            <strong class="mono">{{ r.invoice_no }}</strong>
+            <span class="grow small">{{ r.date|date:"g:i A" }} · {{ r.cashier.username }}</span>
+            <strong class="mono">৳ {{ r.total }}</strong>
+        </a>
+        {% empty %}
+        <p class="sub">No invoices yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
