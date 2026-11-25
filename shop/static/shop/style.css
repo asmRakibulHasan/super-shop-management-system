@@ -961,3 +961,13 @@ form.inline {
     border-color: #CFCDC3;
     cursor: not-allowed;
 }
+
+.small-stat {
+    padding: 12px 18px;
+    min-width: 150px;
+}
+
+.small-stat .value {
+    font-size: 22px;
+    margin-top: 4px;
+}

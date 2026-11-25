@@ -1,0 +1,102 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Sales History - Super Shop{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Sales history</h1>
+        <p class="sub">Every invoice, newest first</p>
+    </div>
+    <div class="form-row">
+        <div class="stat small-stat">
+            <div class="label">INVOICES</div>
+            <div class="value">{{ invoice_count }}</div>
+        </div>
+        <div class="stat dark small-stat">
+            <div class="label">TOTAL</div>
+            <div class="value">৳ {{ total_amount|floatformat:2 }}</div>
+        </div>
+    </div>
+</div>
+
+<form method="get" class="card filters">
+    <div class="form-group grow">
+        <label for="q">Search</label>
+        <input type="search" id="q" name="q" value="{{ q }}" placeholder="Invoice no, customer or phone">
+    </div>
+    <div class="form-group">
+        <label for="from">From</label>
+        <input type="date" id="from" name="from" value="{{ date_from }}">
+    </div>
+    <div class="form-group">
+        <label for="to">To</label>
+        <input type="date" id="to" name="to" value="{{ date_to }}">
+    </div>
+    <div class="form-group">
+        <label for="payment">Payment</label>
+        <select id="payment" name="payment">
+            <option value="">All</option>
+            <option value="Cash" {% if payment == 'Cash' %}selected{% endif %}>Cash</option>
+            <option value="Card" {% if payment == 'Card' %}selected{% endif %}>Card</option>
+            <option value="bKash" {% if payment == 'bKash' %}selected{% endif %}>bKash</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-dark">Filter</button>
+    <a href="{% url 'sales' %}" class="btn">Reset</a>
+</form>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Time</th>
+                    <th>Customer</th>
+                    <th class="num">Items</th>
+                    <th>Payment</th>
+                    <th class="num">Total</th>
+                    <th class="num">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in page %}
+                <tr>
+                    <td class="mono"><strong>{{ s.invoice_no }}</strong></td>
+                    <td>{{ s.date|date:"d M, g:i A" }}</td>
+                    <td>
+                        {% if s.customer_name %}{{ s.customer_name }}{% if s.phone %} · {{ s.phone }}{% endif %}{% else %}Walk-in{% endif %}
+                    </td>
+                    <td class="num">{{ s.items|default:0 }}</td>
+                    <td><span class="badge yellow">{{ s.payment }}</span></td>
+                    <td class="num"><strong>৳ {{ s.total }}</strong></td>
+                    <td class="num"><a href="{% url 'invoice' s.id %}">View</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7">No sales found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        <span>Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span>
+        <div class="pages">
+            {% if page.has_previous %}
+                <a href="?page={{ page.previous_page_number }}&{{ extra }}">Prev</a>
+            {% endif %}
+            {% for n in page.paginator.page_range %}
+                {% if n == page.number %}
+                    <span class="current">{{ n }}</span>
+                {% else %}
+                    <a href="?page={{ n }}&{{ extra }}">{{ n }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if page.has_next %}
+                <a href="?page={{ page.next_page_number }}&{{ extra }}">Next</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -6,7 +6,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Q, F, Count
+from django.db.models import Q, F, Count, Sum
 from django.utils import timezone
 
 from .models import Category, Supplier, Product, StockIn, Sale, SaleItem
@@ -243,7 +243,44 @@ def invoice(request, id):
 
 @login_required
 def sales(request):
-    return render(request, 'shop/coming_soon.html', {'title': 'Sales'})
+    q = request.GET.get('q', '').strip()
+    date_from = request.GET.get('from', '')
+    date_to = request.GET.get('to', '')
+    payment = request.GET.get('payment', '')
+
+    sale_list = Sale.objects.all().order_by('-date')
+
+    if q:
+        sale_list = sale_list.filter(Q(invoice_no__icontains=q) | Q(customer_name__icontains=q) | Q(phone__icontains=q))
+    if date_from:
+        sale_list = sale_list.filter(date__date__gte=date_from)
+    if date_to:
+        sale_list = sale_list.filter(date__date__lte=date_to)
+    if payment:
+        sale_list = sale_list.filter(payment=payment)
+
+    # numbers for the top boxes
+    invoice_count = sale_list.count()
+    total_amount = sale_list.aggregate(t=Sum('total'))['t'] or 0
+
+    sale_list = sale_list.annotate(items=Sum('saleitem__quantity'))
+
+    paginator = Paginator(sale_list, 10)
+    page = paginator.get_page(request.GET.get('page'))
+
+    extra = urlencode({'q': q, 'from': date_from, 'to': date_to, 'payment': payment})
+
+    context = {
+        'page': page,
+        'q': q,
+        'date_from': date_from,
+        'date_to': date_to,
+        'payment': payment,
+        'extra': extra,
+        'invoice_count': invoice_count,
+        'total_amount': total_amount,
+    }
+    return render(request, 'shop/sales.html', context)
 
 
 @login_required
