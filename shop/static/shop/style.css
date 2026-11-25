@@ -781,3 +781,7 @@ textarea {
         font-size: 38px;
     }
 }
+
+.login-left .small {
+    color: #BDBDB5;
+}
