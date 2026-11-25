@@ -1,0 +1,84 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Add{% endif %} Product - Super Shop{% endblock %}
+
+{% block content %}
+<p class="small"><a href="{% url 'products' %}">Products</a> / {% if is_edit %}Edit product{% else %}Add product{% endif %}</p>
+<h1>{% if is_edit %}Edit product{% else %}Add product{% endif %}</h1>
+<p class="sub">The same form opens with saved values when you click Edit.</p>
+<br>
+
+<div class="row">
+    <form method="post" class="card wide">
+        {% csrf_token %}
+
+        <p class="section-title">1 · BASIC INFO</p>
+        <div class="form-group">
+            <label for="name">Product name</label>
+            <input type="text" id="name" name="name" value="{{ p.name }}">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                    <option value="">-- select --</option>
+                    {% for c in cats %}
+                    <option value="{{ c.id }}" {% if p.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="barcode">Barcode</label>
+                <input type="text" id="barcode" name="barcode" value="{{ p.barcode }}">
+            </div>
+        </div>
+
+        <p class="section-title">2 · PRICE</p>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="buy_price">Buy price (৳)</label>
+                <input type="number" step="0.01" id="buy_price" name="buy_price" value="{{ p.buy_price|default_if_none:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="sell_price">Sell price (৳)</label>
+                <input type="number" step="0.01" id="sell_price" name="sell_price" value="{{ p.sell_price|default_if_none:'' }}">
+            </div>
+        </div>
+
+        <p class="section-title">3 · STOCK</p>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="quantity">{% if is_edit %}Quantity{% else %}Opening quantity{% endif %}</label>
+                <input type="number" id="quantity" name="quantity" value="{{ p.quantity }}">
+            </div>
+            <div class="form-group">
+                <label for="reorder_level">Reorder level</label>
+                <input type="number" id="reorder_level" name="reorder_level" value="{{ p.reorder_level }}">
+                <span class="help">Shows a Low alert when stock reaches this number.</span>
+            </div>
+        </div>
+
+        <a href="{% url 'products' %}" class="btn">Cancel</a>
+        <button type="submit" class="btn btn-yellow">Save product</button>
+    </form>
+
+    <div>
+        <p class="section-title">SHELF TAG PREVIEW</p>
+        <div class="shelf-tag">
+            <p class="small">{{ p.category.name|default:"Category" }}</p>
+            <h2>{{ p.name|default:"Product name" }}</h2>
+            <p class="tag-price mono">৳ {{ p.sell_price|default_if_none:"0.00" }}</p>
+            <p class="small mono">{{ p.barcode }}</p>
+        </div>
+
+        {% if is_edit %}
+        <div class="card">
+            <div class="total-line"><span>Buy</span><span>৳ {{ p.buy_price }}</span></div>
+            <div class="total-line"><span>Sell</span><span>৳ {{ p.sell_price }}</span></div>
+            <div class="total-line"><span>Profit / unit</span><span>৳ {{ profit }}</span></div>
+            <div class="total-line"><span>Margin</span><span>{{ margin }}%</span></div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

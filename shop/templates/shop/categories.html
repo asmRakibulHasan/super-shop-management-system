@@ -1,0 +1,56 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Categories - Super Shop{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Categories</h1>
+        <p class="sub">Group products so they are easy to find at the counter</p>
+    </div>
+</div>
+
+<div class="row">
+    <form method="post" class="card-dark">
+        {% csrf_token %}
+        <h2>New category</h2>
+
+        <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Frozen Food">
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description <span class="help">(optional)</span></label>
+            <textarea id="description" name="description" rows="3"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-yellow btn-full">Add category</button>
+        <p class="small light">A category with products cannot be deleted. Move its products first.</p>
+    </form>
+
+    <div class="wide">
+        <div class="cat-grid">
+            {% for c in cats %}
+            <div class="card cat-card">
+                <div class="cat-top">
+                    <strong>{{ c.name }}</strong>
+                    <span class="badge yellow mono">{{ c.count }} items</span>
+                </div>
+                <p class="small">{{ c.description }}</p>
+                <div class="cat-actions">
+                    <a href="{% url 'products' %}?category={{ c.id }}">View products</a>
+                    <a href="{% url 'edit_category' c.id %}">Rename</a>
+                    <form method="post" action="{% url 'delete_category' c.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="link-btn red">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <p class="sub">No categories yet. Add one from the form.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

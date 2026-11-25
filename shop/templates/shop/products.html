@@ -1,0 +1,101 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Products - Super Shop{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Products</h1>
+        <p class="sub">{{ total_products }} products in {{ total_cats }} categories</p>
+    </div>
+    <a href="{% url 'add_product' %}" class="btn btn-yellow">+ Add product</a>
+</div>
+
+<form method="get" class="filters">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by name or barcode" class="grow" aria-label="Search products">
+
+    <select name="category" class="w-200" aria-label="Category">
+        <option value="">All categories</option>
+        {% for c in cats %}
+        <option value="{{ c.id }}" {% if cat == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="stock" class="w-200" aria-label="Stock">
+        <option value="">All stock</option>
+        <option value="low" {% if stock == 'low' %}selected{% endif %}>Low stock · {{ low_count }}</option>
+        <option value="out" {% if stock == 'out' %}selected{% endif %}>Out · {{ out_count }}</option>
+    </select>
+
+    <button type="submit" class="btn btn-dark">Filter</button>
+</form>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th class="num">Buy</th>
+                    <th class="num">Sell</th>
+                    <th class="num">Stock</th>
+                    <th>Status</th>
+                    <th class="num">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in page %}
+                <tr>
+                    <td>
+                        <strong>{{ p.name }}</strong><br>
+                        <span class="small mono">{{ p.barcode }}</span>
+                    </td>
+                    <td>{{ p.category.name }}</td>
+                    <td class="num">৳ {{ p.buy_price }}</td>
+                    <td class="num"><strong>৳ {{ p.sell_price }}</strong></td>
+                    <td class="num">{{ p.quantity }}</td>
+                    <td>
+                        {% if p.is_out %}
+                            <span class="badge red">Out of stock</span>
+                        {% elif p.is_low %}
+                            <span class="badge yellow">Low</span>
+                        {% else %}
+                            <span class="badge green">In stock</span>
+                        {% endif %}
+                    </td>
+                    <td class="num nowrap">
+                        <a href="{% url 'edit_product' p.id %}">Edit</a> &nbsp;
+                        <form method="post" action="{% url 'delete_product' p.id %}" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="link-btn red">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7">No products found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        <span>Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }} · Low = quantity at or below reorder level</span>
+        <div class="pages">
+            {% if page.has_previous %}
+                <a href="?page={{ page.previous_page_number }}&{{ extra }}">Prev</a>
+            {% endif %}
+            {% for n in page.paginator.page_range %}
+                {% if n == page.number %}
+                    <span class="current">{{ n }}</span>
+                {% else %}
+                    <a href="?page={{ n }}&{{ extra }}">{{ n }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if page.has_next %}
+                <a href="?page={{ page.next_page_number }}&{{ extra }}">Next</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

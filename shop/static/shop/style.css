@@ -785,3 +785,112 @@ textarea {
 .login-left .small {
     color: #BDBDB5;
 }
+
+/* small helpers */
+
+.light {
+    color: #CFCFC7;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+form.inline {
+    display: inline;
+}
+
+.grow {
+    flex: 1 1 260px;
+    width: auto;
+}
+
+.w-200 {
+    width: 200px;
+}
+
+.form-box {
+    max-width: 560px;
+}
+
+.section-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: #5E5E58;
+    margin: 8px 0 12px;
+}
+
+/* category card */
+
+.cat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+}
+
+.cat-card p {
+    margin: 0;
+}
+
+.cat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.cat-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    border-top: 1px dashed #CFCDC3;
+    padding-top: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cat-actions form {
+    margin: 0;
+}
+
+/* supplier initials */
+
+.initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-right: 8px;
+    background: #1C1C1A;
+    color: #F2B705;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* shelf tag on product form */
+
+.shelf-tag {
+    background: #F2B705;
+    border: 1.5px solid #1C1C1A;
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.shelf-tag p {
+    margin: 0;
+}
+
+.shelf-tag h2 {
+    margin: 6px 0;
+    font-size: 22px;
+}
+
+.tag-price {
+    font-size: 34px;
+    font-weight: 600;
+}

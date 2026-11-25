@@ -1,0 +1,66 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Suppliers - Super Shop{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Suppliers</h1>
+        <p class="sub">Who delivers stock to the shop</p>
+    </div>
+</div>
+
+<form method="post" class="card filters">
+    {% csrf_token %}
+    <div class="form-group">
+        <label for="name">Supplier name</label>
+        <input type="text" id="name" name="name">
+    </div>
+    <div class="form-group">
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone">
+    </div>
+    <div class="form-group">
+        <label for="address">Address</label>
+        <input type="text" id="address" name="address">
+    </div>
+    <button type="submit" class="btn btn-yellow">+ Add supplier</button>
+</form>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Supplier</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Last delivery</th>
+                    <th class="num">Total bought</th>
+                    <th class="num">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in suppliers %}
+                <tr>
+                    <td>
+                        <span class="initials">{{ s.initials }}</span>
+                        <strong>{{ s.name }}</strong>
+                    </td>
+                    <td class="mono">{{ s.phone }}</td>
+                    <td>{{ s.address }}</td>
+                    <td>{% if s.last %}{{ s.last|date:"d M Y" }}{% else %}-{% endif %}</td>
+                    <td class="num">৳ {{ s.total|floatformat:2 }}</td>
+                    <td class="num nowrap">
+                        <a href="{% url 'stock_in' %}?supplier={{ s.id }}">Stock in</a> &nbsp;
+                        <a href="{% url 'edit_supplier' s.id %}">Edit</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">No suppliers yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
